@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>激光光谱融合与智能探测实验室 | 南京信息工程大学</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+            scroll-behavior: smooth;
+        }
+        /* 下拉菜单动画 */
+        .nav-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .dropdown-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: all 0.2s ease;
+        }
+        /* 轮播淡入 */
+        .slide-item {
+            transition: opacity 0.6s ease-in-out;
+        }
+        /* 编辑模式高亮提示 */
+        .edit-only {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- 顶部深蓝色功能栏 -->
+    <div class="bg-[#003366] text-white/90 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <span>南京信息工程大学 · 江苏省大气海洋光电探测重点实验室</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="https://www.nuist.edu.cn/" target="_blank" class="hover:text-white transition hidden sm:inline">学校主页</a>
+                <a href="https://faculty.nuist.edu.cn/liuyuzhu/zh_CN/index.htm" target="_blank" class="hover:text-white transition hidden sm:inline">教师主页</a>
+                <span class="text-white/40 hidden sm:inline">|</span>
+                <button onclick="openAuthModal()" class="flex items-center gap-1.5 hover:text-amber-300 transition font-medium">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span id="adminEntryText">管理登录</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo 与实验室名称 -->
+            <a href="javascript:void(0)" onclick="goHome()" class="flex items-center gap-3 group">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#003366] to-[#0066aa] text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-wave-square text-lg"></i>
+                </div>
+                <div>
+                    <div class="text-base sm:text-lg font-bold text-[#003366] leading-tight group-hover:text-sky-700 transition">激光光谱融合与智能探测实验室</div>
+                    <div class="text-[11px] text-slate-500 tracking-wide">Laser Spectroscopy & Intelligent Detection Lab · NUIST</div>
+                </div>
+            </a>
+
+            <!-- 桌面端导航 -->
+            <nav class="hidden lg:flex items-center space-x-7 text-sm font-medium text-slate-700">
+                <a href="javascript:void(0)" onclick="goHome()" class="hover:text-[#003366] transition">首页</a>
+
+                <div class="relative nav-dropdown py-2">
+                    <button class="flex items-center gap-1 hover:text-[#003366] transition">
+                        简介 <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+                    <div class="dropdown-menu absolute left-0 top-full w-40 bg-white rounded-xl shadow-lg border border-slate-100 py-2 z-50">
+                        <a href="#pi-section" onclick="goHome('#pi-section')" class="block px-4 py-2 hover:bg-slate-50 hover:text-[#003366]">实验室负责人</a>
+                        <a href="#group-intro" onclick="goHome('#group-intro')" class="block px-4 py-2 hover:bg-slate-50 hover:text-[#003366]">课题组介绍</a>
+                    </div>
+                </div>
+
+                <div class="relative nav-dropdown py-2">
+                    <button class="flex items-center gap-1 hover:text-[#003366] transition">
+                        人员 <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+                    <div class="dropdown-menu absolute left-0 top-full w-40 bg-white rounded-xl shadow-lg border border-slate-100 py-2 z-50">
+                        <a href="#team" onclick="goHome('#team'); switchTeamTab('pi')" class="block px-4 py-2 hover:bg-slate-50 hover:text-[#003366]">实验室负责人</a>
+                        <a href="#team" onclick="goHome('#team'); switchTeamTab('members')" class="block px-4 py-2 hover:bg-slate-50 hover:text-[#003366]">在读与毕业成员</a>
+                    </div>
+                </div>
+
+                <div class="relative nav-dropdown py-2">
+                    <button class="flex items-center gap-1 hover:text-[#003366] transition">
+                        科研 <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+                    <div class="dropdown-menu absolute left-0 top-full w-40 bg-white rounded-xl shadow-lg border border-slate-100 py-2 z-50">
+                        <a href="#research" onclick="goHome('#research')" class="block px-4 py-2 hover:bg-slate-50 hover:text-[#003366]">研究方向</a>
+                        <a href="#publications" onclick="goHome('#publications')" class="block px-4 py-2 hover:bg-slate-50 hover:text-[#003366]">发表论文</a>
+                        <a href="#equipment" onclick="goHome('#equipment')" class="block px-4 py-2 hover:bg-slate-50 hover:text-[#003366]">实验设备</a>
+                    </div>
+                </div>
+
+                <a href="#news-media" onclick="goHome('#news-media')" class="hover:text-[#003366] transition">新闻动态</a>
+                <a href="#contact" onclick="goHome('#contact')" class="hover:text-[#003366] transition">联系我们</a>
+            </nav>
+
+            <!-- 移动端菜单按钮 -->
+            <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+
+        <!-- 移动端折叠菜单 -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-2 text-sm">
+            <a href="javascript:void(0)" onclick="goHome(); toggleMobileMenu()" class="block py-2 text-slate-700 font-medium">首页</a>
+            <a href="#pi-section" onclick="goHome('#pi-section'); toggleMobileMenu()" class="block py-2 text-slate-700">实验室负责人</a>
+            <a href="#group-intro" onclick="goHome('#group-intro'); toggleMobileMenu()" class="block py-2 text-slate-700">课题组介绍与团建</a>
+            <a href="#team" onclick="goHome('#team'); toggleMobileMenu()" class="block py-2 text-slate-700">团队成员</a>
+            <a href="#research" onclick="goHome('#research'); toggleMobileMenu()" class="block py-2 text-slate-700">研究方向</a>
+            <a href="#publications" onclick="goHome('#publications'); toggleMobileMenu()" class="block py-2 text-slate-700">发表论文</a>
+            <a href="#equipment" onclick="goHome('#equipment'); toggleMobileMenu()" class="block py-2 text-slate-700">实验设备</a>
+            <a href="#news-media" onclick="goHome('#news-media'); toggleMobileMenu()" class="block py-2 text-slate-700">新闻动态</a>
+        </div>
+    </header>
+
+    <!-- ================= 首页主视图 ================= -->
+    <main id="homeView">
+
+        <!-- 1. 顶部大幅轮播图 -->
+        <section class="relative w-full h-[380px] sm:h-[460px] lg:h-[520px] bg-slate-900 overflow-hidden">
+            <div id="heroSlider" class="w-full h-full relative"></div>
+
+            <!-- 管理员编辑入口 -->
+            <button onclick="openItemModal('slide')" class="edit-only hidden absolute top-4 right-4 z-20 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> 新增轮播图
+            </button>
+
+            <!-- 左右切换箭头 -->
+            <button onclick="prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/30 hover:bg-black/60 text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button onclick="nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/30 hover:bg-black/60 text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <!-- 底部指示点 -->
+            <div id="heroDots" class="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2"></div>
+        </section>
+
+        <!-- 2. 媒体关注 & 新闻动态 双栏 -->
+        <section id="news-media" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <!-- 左侧：媒体关注 -->
+                <div class="lg:col-span-7">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-[#003366] flex items-center gap-2.5">
+                            <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span> 媒体关注
+                        </h2>
+                        <button onclick="openItemModal('media')" class="edit-only hidden px-3 py-1.5 rounded-lg bg-[#003366] hover:bg-sky-800 text-white text-xs font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> 新增报道
+                        </button>
+                    </div>
+                    <div id="mediaGrid" class="space-y-5"></div>
+                </div>
+
+                <!-- 右侧：新闻动态 -->
+                <div class="lg:col-span-5">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-[#003366] flex items-center gap-2.5">
+                            <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span> 新闻动态
+                        </h2>
+                        <button onclick="openItemModal('news')" class="edit-only hidden px-3 py-1.5 rounded-lg bg-[#003366] hover:bg-sky-800 text-white text-xs font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> 新增新闻
+                        </button>
+                    </div>
+                    <div id="newsList" class="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-100"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 实验室负责人（独立板块） -->
+        <section id="pi-section" class="bg-white border-y border-slate-100 py-14">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-2xl font-bold text-[#003366] flex items-center gap-2.5">
+                        <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span> 实验室负责人
+                    </h2>
+                    <button onclick="openProfileModal()" class="edit-only hidden px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i> 编辑负责人资料
+                    </button>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-6 sm:p-8 border border-slate-100 flex flex-col md:flex-row gap-8 items-start">
+                    <img id="profilePhoto" src="https://placehold.co/320x400/003366/ffffff?text=Yuzhu+Liu" onerror="this.src='https://placehold.co/320x400/003366/ffffff?text=Yuzhu+Liu'" alt="刘玉柱教授" class="w-44 sm:w-52 h-56 sm:h-64 object-cover rounded-xl shadow-md flex-shrink-0">
+                    <div class="space-y-3 flex-1">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <h3 id="profileName" class="text-2xl font-bold text-[#003366]">刘玉柱</h3>
+                            <span id="profileTitle" class="px-3 py-1 rounded-full bg-sky-100 text-[#003366] text-xs font-semibold">教授 · 博士生导师</span>
+                            <span id="profileHonor" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">江苏省特聘教授 / 重点实验室骨干</span>
+                        </div>
+                        <p id="profileBio1" class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                            南京信息工程大学物理与光电工程学院教授、博士生导师，主要从事激光诱导击穿光谱（LIBS）、光电子成像、质谱与多模态智能光谱融合技术研究，重点面向大气环境VOCs与含硫污染物在线探测、局域空气污染光电探测系统等前沿领域。
+                        </p>
+                        <p id="profileBio2" class="text-slate-600 leading-relaxed text-sm">
+                            主持国家自然科学基金、江苏省重点研发计划等多项科研项目，在国内外权威学术期刊发表论文百余篇，出版《基于LIBS技术的大气环境VOCs探测方法研究》等学术专著。
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-4 text-xs text-slate-600">
+                            <span><i class="fa-solid fa-envelope text-[#003366] mr-1.5"></i>yuzhu.liu@nuist.edu.cn</span>
+                            <span><i class="fa-solid fa-location-dot text-[#003366] mr-1.5"></i>南京信息工程大学 行政楼307</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 研究方向与代表性成果 -->
+        <section id="research" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold text-[#003366] flex items-center gap-2.5">
+                    <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span> 研究方向与代表性成果
+                </h2>
+                <button onclick="openItemModal('research')" class="edit-only hidden px-3 py-1.5 rounded-lg bg-[#003366] hover:bg-sky-800 text-white text-xs font-medium flex items-center gap-1">
+                    <i class="fa-solid fa-plus"></i> 新增方向
+                </button>
+            </div>
+            <div id="researchGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- 5. 课题组介绍（含团建活动与照片） -->
+        <section id="group-intro" class="bg-white border-y border-slate-100 py-14">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-[#003366] flex items-center gap-2.5">
+                        <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span> 课题组介绍
+                    </h2>
+                    <button onclick="openItemModal('activity')" class="edit-only hidden px-3 py-1.5 rounded-lg bg-[#003366] hover:bg-sky-800 text-white text-xs font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> 新增团建/照片
+                    </button>
+                </div>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-4xl mb-8">
+                    激光光谱融合与智能探测实验室依托南京信息工程大学江苏省大气海洋光电探测重点实验室，坚持“光学探测与人工智能深度融合”的科研理念，注重培养学生的实验动手能力、学术写作与团队协作精神。课题组氛围融洽，定期组织学术沙龙、户外团建与毕业季交流活动。
+                </p>
+                <div class="text-sm font-semibold text-[#003366] mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-camera-retro text-amber-500"></i> 团建活动与风采照片
+                </div>
+                <div id="activityGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- 6. 团队成员（独立标签页：负责人 / 在读与毕业） -->
+        <section id="team" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <h2 class="text-2xl font-bold text-[#003366] flex items-center gap-2.5">
+                    <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span> 团队成员
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button id="tabBtnPi" onclick="switchTeamTab('pi')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#003366] text-white transition">实验室负责人</button>
+                    <button id="tabBtnMembers" onclick="switchTeamTab('members')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">其余成员（在读 / 毕业）</button>
+                    <button onclick="openItemModal('team')" class="edit-only hidden ml-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> 新增成员
+                    </button>
+                </div>
+            </div>
+
+            <!-- 子页 1：实验室负责人 -->
+            <div id="teamTabPi" class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8 flex flex-col md:flex-row gap-8 items-center">
+                <img id="piPagePhoto" src="https://placehold.co/320x400/003366/ffffff?text=Yuzhu+Liu" onerror="this.src='https://placehold.co/320x400/003366/ffffff?text=Yuzhu+Liu'" alt="刘玉柱教授" class="w-40 h-52 object-cover rounded-xl shadow flex-shrink-0">
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h3 id="piPageName" class="text-xl font-bold text-[#003366]">刘玉柱</h3>
+                        <span id="piPageTitle" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-[#003366] text-xs font-medium">教授 · 博士生导师</span>
+                    </div>
+                    <p id="piPageBio" class="text-slate-600 text-sm leading-relaxed">
+                        南京信息工程大学物理与光电工程学院教授、博士生导师，主要从事激光诱导击穿光谱（LIBS）、光电子成像、质谱与多模态智能光谱融合技术研究，重点面向大气环境VOCs与含硫污染物在线探测、局域空气污染光电探测系统等前沿领域。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 子页 2：其余成员（分在读 / 毕业） -->
+            <div id="teamTabMembers" class="hidden space-y-10">
+                <div>
+                    <h3 class="text-lg font-bold text-[#003366] mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-user-graduate text-sky-600"></i> 在读人员
+                    </h3>
+                    <div id="currentMembersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-[#003366] mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-award text-amber-500"></i> 毕业人员
+                    </h3>
+                    <div id="alumniMembersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. 代表性发表论文（含年份筛选） -->
+        <section id="publications" class="bg-white border-y border-slate-100 py-14">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <h2 class="text-2xl font-bold text-[#003366] flex items-center gap-2.5">
+                        <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span> 代表性发表论文
+                    </h2>
+                    <div class="flex items-center gap-2">
+                        <div id="pubYearFilters" class="flex flex-wrap gap-1.5"></div>
+                        <button onclick="openItemModal('pub')" class="edit-only hidden ml-2 px-3 py-1.5 rounded-lg bg-[#003366] hover:bg-sky-800 text-white text-xs font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> 新增论文
+                        </button>
+                    </div>
+                </div>
+                <div id="pubList" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- 8. 核心实验平台与设备 -->
+        <section id="equipment" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold text-[#003366] flex items-center gap-2.5">
+                    <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span> 实验设备
+                </h2>
+                <button onclick="openItemModal('equipment')" class="edit-only hidden px-3 py-1.5 rounded-lg bg-[#003366] hover:bg-sky-800 text-white text-xs font-medium flex items-center gap-1">
+                    <i class="fa-solid fa-plus"></i> 新增设备
+                </button>
+            </div>
+            <div id="equipmentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+    </main>
+
+    <!-- ================= 独立详情正文页视图 ================= -->
+    <section id="detailView" class="hidden min-h-[70vh] bg-slate-50">
+        <!-- 顶部 Banner -->
+        <div class="bg-gradient-to-r from-[#002855] via-[#003b7a] to-[#00509e] text-white py-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="detailBannerCat" class="text-xl sm:text-2xl font-bold tracking-wide">新闻动态</div>
+                <div id="detailBreadcrumb" class="text-xs text-white/75 mt-2">首页 &gt; 详情正文</div>
+            </div>
+        </div>
+
+        <!-- 两栏正文 -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- 左侧正文 -->
+                <article class="lg:col-span-9 bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10">
+                    <h1 id="detailTitle" class="text-2xl sm:text-3xl font-bold text-[#003366] text-center leading-snug"></h1>
+                    <div class="mt-4 mb-6 py-2.5 px-4 bg-slate-50 rounded-lg text-center text-xs text-slate-500 flex flex-wrap justify-center gap-4">
+                        <span id="detailDate">发布时间：-</span>
+                        <span id="detailExtraMeta" class="hidden"></span>
+                    </div>
+                    <div id="detailImageWrap" class="mb-6 flex justify-center hidden">
+                        <img id="detailImage" src="" alt="详情图片" class="max-h-[460px] rounded-xl shadow object-contain">
+                    </div>
+                    <div id="detailExtraBox" class="hidden mb-6 p-4 rounded-xl bg-sky-50 border border-sky-100 text-sm text-slate-700 space-y-1.5"></div>
+                    <div id="detailContent" class="text-slate-700 leading-8 text-base whitespace-pre-line"></div>
+                    <div class="mt-10 pt-6 border-t border-slate-100 flex justify-center">
+                        <button onclick="goHome()" class="px-6 py-2.5 rounded-full bg-[#003366] hover:bg-sky-800 text-white text-sm font-medium transition flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> 返回首页
+                        </button>
+                    </div>
+                </article>
+
+                <!-- 右侧栏导航 -->
+                <aside class="lg:col-span-3 space-y-3">
+                    <div class="bg-[#003366] text-white rounded-xl p-4 font-bold text-center text-sm shadow-sm">
+                        栏目快速导航
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden divide-y divide-slate-100 text-sm">
+                        <button onclick="goHome('#news-media')" class="w-full text-left px-5 py-3.5 hover:bg-amber-50 hover:text-amber-600 transition">媒体关注 & 新闻动态</button>
+                        <button onclick="goHome('#pi-section')" class="w-full text-left px-5 py-3.5 hover:bg-amber-50 hover:text-amber-600 transition">实验室负责人</button>
+                        <button onclick="goHome('#group-intro')" class="w-full text-left px-5 py-3.5 hover:bg-amber-50 hover:text-amber-600 transition">课题组介绍与团建</button>
+                        <button onclick="goHome('#research')" class="w-full text-left px-5 py-3.5 hover:bg-amber-50 hover:text-amber-600 transition">研究方向与成果</button>
+                        <button onclick="goHome('#team'); switchTeamTab('members')" class="w-full text-left px-5 py-3.5 hover:bg-amber-50 hover:text-amber-600 transition">团队成员</button>
+                        <button onclick="goHome('#publications')" class="w-full text-left px-5 py-3.5 hover:bg-amber-50 hover:text-amber-600 transition">代表性发表论文</button>
+                        <button onclick="goHome('#equipment')" class="w-full text-left px-5 py-3.5 hover:bg-amber-50 hover:text-amber-600 transition">实验设备</button>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer id="contact" class="bg-[#002244] text-white/80 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <div class="text-white font-bold text-base mb-3">激光光谱融合与智能探测实验室</div>
+                <p class="text-xs leading-relaxed text-white/70">
+                    依托南京信息工程大学江苏省大气海洋光电探测重点实验室，聚焦激光光谱、质谱成像与人工智能融合技术，服务国家大气环境监测与光电探测重大需求。
+                </p>
+            </div>
+            <div>
+                <div class="text-white font-bold text-base mb-3">友情链接</div>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="https://www.nuist.edu.cn/" target="_blank" class="hover:text-white transition">南京信息工程大学主页</a></li>
+                    <li><a href="https://faculty.nuist.edu.cn/liuyuzhu/zh_CN/index.htm" target="_blank" class="hover:text-white transition">刘玉柱教授官方教师主页</a></li>
+                    <li><a href="https://www.nsfc.gov.cn/" target="_blank" class="hover:text-white transition">国家自然科学基金委员会</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="text-white font-bold text-base mb-3">联系我们</div>
+                <ul class="space-y-2 text-xs">
+                    <li><i class="fa-solid fa-location-dot mr-2 text-amber-400"></i>江苏省南京市宁六路219号 南京信息工程大学行政楼307</li>
+                    <li><i class="fa-solid fa-envelopes-bulk mr-2 text-amber-400"></i>邮编：210044</li>
+                    <li><i class="fa-solid fa-envelope mr-2 text-amber-400"></i>邮箱：yuzhu.liu@nuist.edu.cn</li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-white/10 py-4 text-center text-xs text-white/50">
+            © 2026 南京信息工程大学 · 刘玉柱教授课题组 版权所有
+        </div>
+    </footer>
+
+    <!-- 管理员底部悬浮栏 -->
+    <div id="adminBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#002855]/95 backdrop-blur text-white px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-4 text-xs">
+        <span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 编辑模式已开启
+        </span>
+        <button onclick="openPwdModal()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 transition">修改账号密码</button>
+        <button onclick="logoutAdmin()" class="px-3 py-1 rounded-full bg-rose-500 hover:bg-rose-600 transition">退出登录</button>
+    </div>
+
+    <!-- ================= 模态框：管理员登录（无明文密码提示） ================= -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-[#003366] text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold flex items-center gap-2"><i class="fa-solid fa-user-shield"></i> 管理员登录</h3>
+                <button onclick="closeAuthModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                    本网站已关闭公开注册，仅限课题组管理员登录管理。
+                </p>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">管理员账号（邮箱）</label>
+                    <input id="loginEmail" type="email" placeholder="请输入管理员邮箱" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#003366]">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">密码</label>
+                    <input id="loginPassword" type="password" placeholder="请输入密码" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#003366]">
+                </div>
+                <button onclick="handleAdminLogin()" class="w-full py-2.5 rounded-lg bg-[#003366] hover:bg-sky-800 text-white font-semibold text-sm transition">
+                    登录管理后台
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 模态框：修改账号密码 ================= -->
+    <div id="pwdModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-[#003366] text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold">修改管理员账号与密码</h3>
+                <button onclick="closePwdModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">新管理员邮箱</label>
+                    <input id="newAdminEmail" type="email" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#003366]">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">新密码</label>
+                    <input id="newAdminPassword" type="password" placeholder="至少 6 位" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#003366]">
+                </div>
+                <button onclick="saveAdminCredentials()" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition">
+                    保存修改
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 模态框：编辑实验室负责人资料 ================= -->
+    <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="bg-[#003366] text-white px-6 py-4 flex items-center justify-between sticky top-0">
+                <h3 class="font-bold">编辑实验室负责人资料</h3>
+                <button onclick="closeProfileModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">姓名</label>
+                        <input id="profNameInput" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">职称/身份</label>
+                        <input id="profTitleInput" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">头衔/荣誉标签</label>
+                    <input id="profHonorInput" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">个人简介（第一段）</label>
+                    <textarea id="profBio1Input" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">个人简介（第二段）</label>
+                    <textarea id="profBio2Input" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">头像照片（上传本地图片或粘贴 URL）</label>
+                    <div class="flex items-center gap-2">
+                        <input id="profImgInput" type="text" oninput="updatePreview('profImgInput','profImgPreview')" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                        <label class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium cursor-pointer whitespace-nowrap">
+                            上传照片
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event,'profImgInput','profImgPreview')">
+                        </label>
+                    </div>
+                    <img id="profImgPreview" src="" class="mt-2 h-28 rounded-lg object-cover border hidden">
+                </div>
+                <button onclick="saveProfile()" class="w-full py-2.5 rounded-lg bg-[#003366] hover:bg-sky-800 text-white font-semibold text-sm transition">
+                    保存负责人资料
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 模态框：通用条目新增/编辑 ================= -->
+    <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="bg-[#003366] text-white px-6 py-4 flex items-center justify-between sticky top-0">
+                <h3 id="itemModalTitle" class="font-bold">新增内容</h3>
+                <button onclick="closeItemModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <input type="hidden" id="editItemType">
+                <input type="hidden" id="editItemId">
+
+                <div>
+                    <label id="itemTitleLabel" class="block text-xs font-medium text-slate-700 mb-1">标题 / 姓名</label>
+                    <input id="itemTitleInput" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                </div>
+
+                <div id="itemDateWrap">
+                    <label id="itemDateLabel" class="block text-xs font-medium text-slate-700 mb-1">日期 / 年份</label>
+                    <input id="itemDateInput" type="text" placeholder="例如：2026-11-12 或 2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                </div>
+
+                <!-- 团队成员专属字段 -->
+                <div id="teamFields" class="hidden space-y-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">状态</label>
+                            <select id="teamStatusInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                <option value="current">在读</option>
+                                <option value="alumni">毕业</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">学位</label>
+                            <input id="teamDegreeInput" type="text" placeholder="如：博士生 / 硕士" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">联系邮箱</label>
+                        <input id="teamEmailInput" type="email" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">代表作论文</label>
+                        <input id="teamPaperInput" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+                        <input id="teamPinnedInput" type="checkbox" class="rounded border-slate-300 text-[#003366]">
+                        <span>置顶显示（排在对应板块最前面）</span>
+                    </label>
+                </div>
+
+                <div id="itemDescWrap">
+                    <label id="itemDescLabel" class="block text-xs font-medium text-slate-700 mb-1">简介 / 正文 / 备注</label>
+                    <textarea id="itemDescInput" rows="4" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+                </div>
+
+                <div id="itemImgWrap">
+                    <label class="block text-xs font-medium text-slate-700 mb-1">图片（粘贴 URL 或上传本地图片）</label>
+                    <div class="flex items-center gap-2">
+                        <input id="itemImgInput" type="text" oninput="updatePreview('itemImgInput','itemImgPreview')" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                        <label class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium cursor-pointer whitespace-nowrap">
+                            上传图片
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event,'itemImgInput','itemImgPreview')">
+                        </label>
+                    </div>
+                    <img id="itemImgPreview" src="" class="mt-2 h-28 rounded-lg object-cover border hidden">
+                </div>
+
+                <button onclick="saveItem()" class="w-full py-2.5 rounded-lg bg-[#003366] hover:bg-sky-800 text-white font-semibold text-sm transition">
+                    保存内容
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轻提示 Toast -->
+    <div id="toast" class="fixed top-6 right-6 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900/90 text-white text-xs shadow-xl"></div>
+
+    <script>
+        // ================= 管理员唯一账号配置 =================
+        let adminCredentials = {
+            email: 'yuzhu.liu@nuist.edu.cn',
+            password: 'nuist2026'
+        };
+        let isEditMode = false;
+
+        // ================= 默认数据（南京信息工程大学 · 刘玉柱教授课题组） =================
+        let slideItems = [
+            { id: 's1', title: 'LIBS激光诱导击穿光谱在线探测', date: '2026', desc: '面向大气挥发性有机物（VOCs）与含硫污染物的实时、原位、高灵敏激光光谱探测技术。', img: 'https://placehold.co/1600x700/002855/ffffff?text=LIBS+Laser+Spectroscopy' },
+            { id: 's2', title: '局域空气污染光电探测系统', date: '2026', desc: '融合光电子成像与多光谱融合算法，实现复杂气象条件下污染源快速定位与溯源。', img: 'https://placehold.co/1600x700/004477/ffffff?text=Air+Pollution+Detection' },
+            { id: 's3', title: '多模态智能光谱融合实验室', date: '2025', desc: '结合人工智能深度学习与高分辨光谱/质谱数据，推动环境光电探测智能化升级。', img: 'https://placehold.co/1600x700/0f3460/ffffff?text=Intelligent+Optical+Sensing' }
+        ];
+        let currentSlide = 0;
+
+        let mediaItems = [
+            { id: 'm1', title: '科学网报道：大气挥发性含硫污染物激光在线探测取得新进展', date: '2026-03-18', desc: '南京信息工程大学刘玉柱教授团队在大气挥发性含硫污染物激光在线探测领域取得重要进展，相关成果为区域大气环境精准监测提供了全新的光电探测方案。', img: 'https://placehold.co/600x380/003366/ffffff?text=ScienceNet+Report' },
+            { id: 'm2', title: '2026年科学出版社最新学术专著正式出版', date: '2026-01-20', desc: '刘玉柱教授撰写的《基于LIBS技术的大气环境VOCs探测方法研究》由科学出版社正式发行，系统总结了团队近年来在激光光谱环境监测方向的创新成果。', img: 'https://placehold.co/600x380/00509e/ffffff?text=New+Monograph+2026' }
+        ];
+
+        let newsItems = [
+            { id: 'n1', title: '课题组受邀在全国光学与环境探测学术会议作特邀报告', date: '2026-11-12', desc: '刘玉柱教授在会议上作了题为“多模态激光光谱融合与大气污染探测”的特邀报告，与全国同行进行了深入交流。' },
+            { id: 'n2', title: '局域空气污染光电探测系统完成外场综合观测试验', date: '2026-10-08', desc: '课题组自主研制的局域空气污染光电探测系统在南京北郊完成了为期两周的外场连续观测，各项性能指标均达到预期要求。' },
+            { id: 'n3', title: '祝贺课题组多位研究生在国际权威期刊发表高水平论文', date: '2026-09-01', desc: '近期课题组博士、硕士研究生在LIBS光谱增强与智能反演方向连续发表多篇高水平SCI论文。' }
+        ];
+
+        let researchItems = [
+            { id: 'r1', title: 'LIBS激光诱导击穿光谱', desc: '开展高灵敏激光光谱探测与大气颗粒物、VOCs实时分析研究。', img: 'https://placehold.co/600x400/003366/ffffff?text=LIBS+Research' },
+            { id: 'r2', title: '光电子成像与质谱分析', desc: '结合速度成像与质谱技术，揭示大气污染物光解离微观机理。', img: 'https://placehold.co/600x400/004e92/ffffff?text=Imaging+%26+MS' },
+            { id: 'r3', title: '多模态智能光谱融合', desc: '利用深度学习算法融合光谱、图像与气象数据，提升反演精度。', img: 'https://placehold.co/600x400/0a3d62/ffffff?text=AI+Spectroscopy' },
+            { id: 'r4', title: '局域空气污染探测仪器', desc: '研发便携式、无人机载光电探测系统，服务环境应急监测。', img: 'https://placehold.co/600x400/1e3799/ffffff?text=Optical+Instrument' }
+        ];
+
+        let equipmentItems = [
+            { id: 'e1', title: '高能量脉冲Nd:YAG激光器系统', desc: '提供稳定高重复频率激光光源，用于LIBS激发与光解离实验。', img: 'https://placehold.co/600x400/1b263b/ffffff?text=Nd%3AYAG+Laser' },
+            { id: 'e2', title: '高分辨ICCD增强型光谱仪', desc: '实现皮秒至纳秒级时间分辨光谱采集，信噪比高。', img: 'https://placehold.co/600x400/283c54/ffffff?text=ICCD+Spectrometer' },
+            { id: 'e3', title: '光电子速度成像质谱平台', desc: '用于气相分子光化学反应动力学与碎片分布精确表征。', img: 'https://placehold.co/600x400/0f4c75/ffffff?text=VMI+Platform' },
+            { id: 'e4', title: '车载/便携式大气探测样机', desc: '集成光谱探测模块与无线数传，支持外场实时监测。', img: 'https://placehold.co/600x400/3282b8/ffffff?text=Portable+Detector' }
+        ];
+
+        let activityItems = [
+            { id: 'a1', title: '2026年秋季玄武湖户外团建', date: '2026-10-18', desc: '课题组全体师生前往玄武湖开展秋游团建活动，增进交流与团队凝聚力。', img: 'https://placehold.co/600x400/005f73/ffffff?text=Autumn+Team+Building' },
+            { id: 'a2', title: '2026届毕业生合影留念', date: '2026-06-20', desc: '祝贺2026届博士、硕士毕业生顺利毕业，前程似锦！', img: 'https://placehold.co/600x400/0a9396/ffffff?text=Graduation+2026' },
+            { id: 'a3', title: '课题组年度学术交流沙龙', date: '2026-04-12', desc: '各年级同学分享最新实验进展与文献调研心得。', img: 'https://placehold.co/600x400/003366/ffffff?text=Academic+Salon' }
+        ];
+
+        let teamItems = [
+            { id: 't1', title: '张明远', status: 'current', degree: '博士生', date: '2024', email: 'my.zhang@example.com', paper: 'Optics Express (2025)', desc: '研究方向：LIBS光谱智能反演算法', img: 'https://placehold.co/300x360/003366/ffffff?text=Student+1', pinned: false },
+            { id: 't2', title: '李思琪', status: 'current', degree: '硕士生', date: '2025', email: 'sq.li@example.com', paper: 'Spectrochimica Acta B (2026)', desc: '研究方向：大气VOCs在线探测', img: 'https://placehold.co/300x360/00509e/ffffff?text=Student+2', pinned: false },
+            { id: 't3', title: '王晨曦', status: 'alumni', degree: '博士（毕业）', date: '2024', email: 'cx.wang@example.com', paper: 'Analytical Chemistry (2024)', desc: '毕业去向：高校任教', img: 'https://placehold.co/300x360/1e3799/ffffff?text=Alumni+1', pinned: true },
+            { id: 't4', title: '陈泽宇', status: 'alumni', degree: '硕士（毕业）', date: '2023', email: 'zy.chen@example.com', paper: 'Applied Optics (2023)', desc: '毕业去向：光电科技企业研发', img: 'https://placehold.co/300x360/0a3d62/ffffff?text=Alumni+2', pinned: false }
+        ];
+
+        let pubItems = [
+            { id: 'p1', title: 'Real-time online detection of atmospheric volatile sulfur compounds using enhanced LIBS', date: '2026', desc: 'Yuzhu Liu*, et al., Optics & Laser Technology, 2026.' },
+            { id: 'p2', title: 'Multi-modal spectral fusion with deep learning for localized air pollution monitoring', date: '2025', desc: 'Yuzhu Liu*, et al., Spectrochimica Acta Part B, 2025.' },
+            { id: 'p3', title: 'Photoelectron velocity map imaging study on atmospheric trace gas photolysis', date: '2024', desc: 'Yuzhu Liu*, et al., Journal of Quantitative Spectroscopy, 2024.' }
+        ];
+        let activePubYear = '全部';
+
+        // ================= 工具函数 =================
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        function updatePreview(inputId, previewId) {
+            const url = document.getElementById(inputId).value.trim();
+            const img = document.getElementById(previewId);
+            if (url) {
+                img.src = url;
+                img.classList.remove('hidden');
+            } else {
+                img.classList.add('hidden');
+            }
+        }
+
+        function handleImageUpload(event, inputId, previewId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById(inputId).value = e.target.result;
+                updatePreview(inputId, previewId);
+                showToast('本地图片已加载，点击保存即可生效');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ================= 视图切换（首页 <-> 独立详情正文页） =================
+        function goHome(hash) {
+            document.getElementById('homeView').classList.remove('hidden');
+            document.getElementById('detailView').classList.add('hidden');
+            if (hash) {
+                setTimeout(() => {
+                    const target = document.querySelector(hash);
+                    if (target) target.scrollIntoView({ behavior: 'smooth' });
+                }, 50);
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function openDetailPage(type, id) {
+            const map = {
+                slide: { list: slideItems, label: '焦点展示' },
+                media: { list: mediaItems, label: '媒体关注' },
+                news: { list: newsItems, label: '新闻动态' },
+                research: { list: researchItems, label: '研究方向与成果' },
+                equipment: { list: equipmentItems, label: '实验设备' },
+                activity: { list: activityItems, label: '团建活动与风采' },
+                team: { list: teamItems, label: '团队成员档案' },
+                pub: { list: pubItems, label: '代表性发表论文' }
+            };
+            const group = map[type];
+            if (!group) return;
+            const item = group.list.find(x => x.id === id);
+            if (!item) return;
+
+            document.getElementById('detailBannerCat').textContent = group.label;
+            document.getElementById('detailBreadcrumb').textContent = `首页 > ${group.label} > 正文`;
+            document.getElementById('detailTitle').textContent = item.title || '无标题';
+            document.getElementById('detailDate').textContent = item.date ? `时间/年份：${item.date}` : '激光光谱融合与智能探测实验室';
+
+            const imgWrap = document.getElementById('detailImageWrap');
+            const imgEl = document.getElementById('detailImage');
+            if (item.img) {
+                imgEl.src = item.img;
+                imgWrap.classList.remove('hidden');
+            } else {
+                imgWrap.classList.add('hidden');
+            }
+
+            const extraBox = document.getElementById('detailExtraBox');
+            if (type === 'team') {
+                extraBox.classList.remove('hidden');
+                extraBox.innerHTML = `
+                    <div><strong>状态：</strong>${item.status === 'alumni' ? '毕业' : '在读'}</div>
+                    <div><strong>学位：</strong>${item.degree || '-'}</div>
+                    <div><strong>联系邮箱：</strong>${item.email || '-'}</div>
+                    <div><strong>代表作论文：</strong>${item.paper || '-'}</div>
+                `;
+            } else {
+                extraBox.classList.add('hidden');
+            }
+
+            document.getElementById('detailContent').textContent = item.desc || '暂无更多详细介绍。';
+
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================= 渲染各个板块 =================
+        function renderSlides() {
+            const box = document.getElementById('heroSlider');
+            const dots = document.getElementById('heroDots');
+            if (!slideItems.length) return;
+            if (currentSlide >= slideItems.length) currentSlide = 0;
+
+            box.innerHTML = slideItems.map((s, idx) => `
+                <div onclick="openDetailPage('slide','${s.id}')" class="slide-item absolute inset-0 cursor-pointer ${idx === currentSlide ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'}">
+                    <img src="${s.img}" alt="${s.title}" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent flex items-end">
+                        <div class="max-w-7xl mx-auto w-full px-6 sm:px-10 pb-12 sm:pb-16 text-white">
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-500 text-xs font-semibold mb-3">${s.date || '实验室焦点'}</span>
+                            <h2 class="text-2xl sm:text-4xl font-bold mb-2">${s.title}</h2>
+                            <p class="text-sm sm:text-base text-white/85 max-w-2xl line-clamp-2">${s.desc || ''}</p>
+                        </div>
+                    </div>
+                    ${isEditMode ? `
+                        <div class="absolute top-4 left-4 z-20 flex gap-2" onclick="event.stopPropagation()">
+                            <button onclick="openItemModal('slide','${s.id}')" class="px-2.5 py-1.5 rounded bg-sky-600 hover:bg-sky-700 text-white text-xs">编辑此图</button>
+                            <button onclick="deleteItem('slide','${s.id}')" class="px-2.5 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs">删除</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            dots.innerHTML = slideItems.map((_, idx) => `
+                <button onclick="currentSlide=${idx}; renderSlides()" class="w-2.5 h-2.5 rounded-full transition ${idx === currentSlide ? 'bg-amber-400 w-6' : 'bg-white/50'}"></button>
+            `).join('');
+        }
+        function nextSlide() { currentSlide = (currentSlide + 1) % slideItems.length; renderSlides(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + slideItems.length) % slideItems.length; renderSlides(); }
+
+        function renderMedia() {
+            document.getElementById('mediaGrid').innerHTML = mediaItems.map(m => `
+                <div onclick="openDetailPage('media','${m.id}')" class="relative cursor-pointer bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col sm:flex-row">
+                    <img src="${m.img}" alt="${m.title}" class="w-full sm:w-52 h-44 sm:h-auto object-cover flex-shrink-0">
+                    <div class="p-5 flex-1">
+                        <div class="text-xs text-amber-600 font-semibold mb-1">${m.date || ''}</div>
+                        <h3 class="text-base font-bold text-[#003366] hover:text-sky-700 mb-2">${m.title}</h3>
+                        <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">${m.desc || ''}</p>
+                    </div>
+                    ${isEditMode ? `
+                        <div class="absolute top-2 right-2 flex gap-1.5" onclick="event.stopPropagation()">
+                            <button onclick="openItemModal('media','${m.id}')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px]">编辑</button>
+                            <button onclick="deleteItem('media','${m.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[11px]">删除</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderNews() {
+            document.getElementById('newsList').innerHTML = newsItems.map(n => `
+                <div onclick="openDetailPage('news','${n.id}')" class="relative cursor-pointer px-5 py-4 hover:bg-slate-50 transition flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-xs text-sky-700 font-medium mb-1">【${n.date || ''}】</div>
+                        <div class="text-sm text-slate-800 hover:text-[#003366] font-medium line-clamp-2">${n.title}</div>
+                    </div>
+                    ${isEditMode ? `
+                        <div class="flex gap-1 flex-shrink-0" onclick="event.stopPropagation()">
+                            <button onclick="openItemModal('news','${n.id}')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px]">编辑</button>
+                            <button onclick="deleteItem('news','${n.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[11px]">删除</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderResearch() {
+            document.getElementById('researchGrid').innerHTML = researchItems.map(r => `
+                <div onclick="openDetailPage('research','${r.id}')" class="relative cursor-pointer bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition overflow-hidden group">
+                    <img src="${r.img}" alt="${r.title}" class="w-full h-44 object-cover group-hover:scale-105 transition duration-300">
+                    <div class="p-4">
+                        <h3 class="font-bold text-[#003366] text-sm mb-1.5">${r.title}</h3>
+                        <p class="text-xs text-slate-600 line-clamp-2">${r.desc || ''}</p>
+                    </div>
+                    ${isEditMode ? `
+                        <div class="absolute top-2 right-2 flex gap-1.5" onclick="event.stopPropagation()">
+                            <button onclick="openItemModal('research','${r.id}')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px]">编辑</button>
+                            <button onclick="deleteItem('research','${r.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[11px]">删除</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderActivities() {
+            document.getElementById('activityGrid').innerHTML = activityItems.map(a => `
+                <div onclick="openDetailPage('activity','${a.id}')" class="relative cursor-pointer bg-slate-50 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition overflow-hidden">
+                    <img src="${a.img}" alt="${a.title}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <div class="text-xs text-amber-600 font-medium mb-1">${a.date || ''}</div>
+                        <h4 class="font-bold text-[#003366] text-sm mb-1">${a.title}</h4>
+                        <p class="text-xs text-slate-600 line-clamp-2">${a.desc || ''}</p>
+                    </div>
+                    ${isEditMode ? `
+                        <div class="absolute top-2 right-2 flex gap-1.5" onclick="event.stopPropagation()">
+                            <button onclick="openItemModal('activity','${a.id}')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px]">编辑</button>
+                            <button onclick="deleteItem('activity','${a.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[11px]">删除</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function switchTeamTab(tab) {
+            const isPi = tab === 'pi';
+            document.getElementById('teamTabPi').classList.toggle('hidden', !isPi);
+            document.getElementById('teamTabMembers').classList.toggle('hidden', isPi);
+            document.getElementById('tabBtnPi').className = isPi
+                ? 'px-4 py-1.5 rounded-full text-xs font-semibold bg-[#003366] text-white transition'
+                : 'px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
+            document.getElementById('tabBtnMembers').className = !isPi
+                ? 'px-4 py-1.5 rounded-full text-xs font-semibold bg-[#003366] text-white transition'
+                : 'px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
+        }
+
+        function buildTeamCard(m) {
+            return `
+                <div onclick="openDetailPage('team','${m.id}')" class="relative cursor-pointer bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition overflow-hidden">
+                    <img src="${m.img || 'https://placehold.co/300x360/003366/ffffff?text=Member'}" alt="${m.title}" class="w-full h-52 object-cover">
+                    <div class="p-4">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h4 class="font-bold text-[#003366] text-sm">${m.title}</h4>
+                            <span class="text-[11px] text-slate-500">${m.date || ''}</span>
+                        </div>
+                        <div class="text-xs text-sky-700 font-medium mb-1">${m.degree || ''}</div>
+                        <div class="text-[11px] text-slate-500 truncate">${m.email || ''}</div>
+                    </div>
+                    ${isEditMode ? `
+                        <div class="absolute top-2 right-2 flex gap-1.5" onclick="event.stopPropagation()">
+                            <button onclick="openItemModal('team','${m.id}')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px]">编辑</button>
+                            <button onclick="deleteItem('team','${m.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[11px]">删除</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderTeam() {
+            const sorter = (a, b) => {
+                if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+                return (b.date || '').localeCompare(a.date || '');
+            };
+            const current = teamItems.filter(m => m.status !== 'alumni').sort(sorter);
+            const alumni = teamItems.filter(m => m.status === 'alumni').sort(sorter);
+            document.getElementById('currentMembersGrid').innerHTML = current.map(buildTeamCard).join('');
+            document.getElementById('alumniMembersGrid').innerHTML = alumni.map(buildTeamCard).join('');
+        }
+
+        function renderPubs() {
+            const years = ['全部', ...Array.from(new Set(pubItems.map(p => p.date).filter(Boolean))).sort((a, b) => b.localeCompare(a))];
+            document.getElementById('pubYearFilters').innerHTML = years.map(y => `
+                <button onclick="activePubYear='${y}'; renderPubs()" class="px-3 py-1 rounded-full text-xs font-medium transition ${activePubYear === y ? 'bg-[#003366] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${y}</button>
+            `).join('');
+
+            const filtered = activePubYear === '全部' ? pubItems : pubItems.filter(p => p.date === activePubYear);
+            document.getElementById('pubList').innerHTML = filtered.map(p => `
+                <div onclick="openDetailPage('pub','${p.id}')" class="relative cursor-pointer bg-slate-50 hover:bg-sky-50/60 border border-slate-100 rounded-xl p-4 flex items-start justify-between gap-4 transition">
+                    <div>
+                        <span class="inline-block px-2 py-0.5 rounded bg-[#003366] text-white text-[11px] font-semibold mr-2">${p.date || ''}</span>
+                        <span class="text-sm font-semibold text-slate-800">${p.title}</span>
+                        <div class="text-xs text-slate-500 mt-1">${p.desc || ''}</div>
+                    </div>
+                    ${isEditMode ? `
+                        <div class="flex gap-1.5 flex-shrink-0" onclick="event.stopPropagation()">
+                            <button onclick="openItemModal('pub','${p.id}')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px]">编辑</button>
+                            <button onclick="deleteItem('pub','${p.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[11px]">删除</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderEquipment() {
+            document.getElementById('equipmentGrid').innerHTML = equipmentItems.map(e => `
+                <div onclick="openDetailPage('equipment','${e.id}')" class="relative cursor-pointer bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition overflow-hidden">
+                    <img src="${e.img}" alt="${e.title}" class="w-full h-44 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-bold text-[#003366] text-sm mb-1">${e.title}</h3>
+                        <p class="text-xs text-slate-600 line-clamp-2">${e.desc || ''}</p>
+                    </div>
+                    ${isEditMode ? `
+                        <div class="absolute top-2 right-2 flex gap-1.5" onclick="event.stopPropagation()">
+                            <button onclick="openItemModal('equipment','${e.id}')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px]">编辑</button>
+                            <button onclick="deleteItem('equipment','${e.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[11px]">删除</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderAll() {
+            renderSlides();
+            renderMedia();
+            renderNews();
+            renderResearch();
+            renderActivities();
+            renderTeam();
+            renderPubs();
+            renderEquipment();
+        }
+
+        // ================= 管理员登录 / 退出 / 修改密码 =================
+        function openAuthModal() {
+            if (isEditMode) {
+                showToast('当前已处于编辑模式');
+                return;
+            }
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+        function handleAdminLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const pwd = document.getElementById('loginPassword').value;
+            if (email === adminCredentials.email && pwd === adminCredentials.password) {
+                isEditMode = true;
+                document.querySelectorAll('.edit-only').forEach(el => el.classList.remove('hidden'));
+                document.getElementById('adminBar').classList.remove('hidden');
+                document.getElementById('adminEntryText').textContent = '管理中';
+                closeAuthModal();
+                renderAll();
+                showToast('登录成功，已进入可视化编辑模式');
+            } else {
+                showToast('账号或密码错误');
+            }
+        }
+        function logoutAdmin() {
+            isEditMode = false;
+            document.querySelectorAll('.edit-only').forEach(el => el.classList.add('hidden'));
+            document.getElementById('adminBar').classList.add('hidden');
+            document.getElementById('adminEntryText').textContent = '管理登录';
+            renderAll();
+            showToast('已退出编辑模式');
+        }
+        function openPwdModal() {
+            document.getElementById('newAdminEmail').value = adminCredentials.email;
+            document.getElementById('newAdminPassword').value = '';
+            document.getElementById('pwdModal').classList.remove('hidden');
+        }
+        function closePwdModal() {
+            document.getElementById('pwdModal').classList.add('hidden');
+        }
+        function saveAdminCredentials() {
+            const newEmail = document.getElementById('newAdminEmail').value.trim();
+            const newPwd = document.getElementById('newAdminPassword').value;
+            if (!newEmail || newPwd.length < 6) {
+                return showToast('请输入有效邮箱且密码不少于6位');
+            }
+            adminCredentials.email = newEmail;
+            adminCredentials.password = newPwd;
+            closePwdModal();
+            showToast('管理员账号和密码已更新');
+        }
+
+        // ================= 编辑实验室负责人资料 =================
+        function openProfileModal() {
+            document.getElementById('profNameInput').value = document.getElementById('profileName').textContent.trim();
+            document.getElementById('profTitleInput').value = document.getElementById('profileTitle').textContent.trim();
+            document.getElementById('profHonorInput').value = document.getElementById('profileHonor').textContent.trim();
+            document.getElementById('profBio1Input').value = document.getElementById('profileBio1').textContent.trim();
+            document.getElementById('profBio2Input').value = document.getElementById('profileBio2').textContent.trim();
+            document.getElementById('profImgInput').value = document.getElementById('profilePhoto').src;
+            updatePreview('profImgInput', 'profImgPreview');
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+        }
+        function saveProfile() {
+            const name = document.getElementById('profNameInput').value.trim();
+            const title = document.getElementById('profTitleInput').value.trim();
+            const honor = document.getElementById('profHonorInput').value.trim();
+            const bio1 = document.getElementById('profBio1Input').value.trim();
+            const bio2 = document.getElementById('profBio2Input').value.trim();
+            const img = document.getElementById('profImgInput').value.trim();
+
+            if (!name) return showToast('请输入负责人姓名');
+
+            document.getElementById('profileName').textContent = name;
+            document.getElementById('profileTitle').textContent = title;
+            document.getElementById('profileHonor').textContent = honor;
+            document.getElementById('profileBio1').textContent = bio1;
+            document.getElementById('profileBio2').textContent = bio2;
+            if (img) document.getElementById('profilePhoto').src = img;
+
+            document.getElementById('piPageName').textContent = name;
+            document.getElementById('piPageTitle').textContent = title;
+            document.getElementById('piPageBio').textContent = bio1;
+            if (img) document.getElementById('piPagePhoto').src = img;
+
+            closeProfileModal();
+            showToast('实验室负责人资料已更新');
+        }
+
+        // ================= 通用新增 / 编辑 / 删除 =================
+        function getListByType(type) {
+            if (type === 'slide') return slideItems;
+            if (type === 'media') return mediaItems;
+            if (type === 'news') return newsItems;
+            if (type === 'research') return researchItems;
+            if (type === 'equipment') return equipmentItems;
+            if (type === 'activity') return activityItems;
+            if (type === 'team') return teamItems;
+            if (type === 'pub') return pubItems;
+            return [];
+        }
+
+        function openItemModal(type, id = '') {
+            document.getElementById('editItemType').value = type;
+            document.getElementById('editItemId').value = id;
+
+            const isTeam = type === 'team';
+            document.getElementById('teamFields').classList.toggle('hidden', !isTeam);
+            document.getElementById('itemDateWrap').classList.toggle('hidden', type === 'research' || type === 'equipment');
+            document.getElementById('itemImgWrap').classList.toggle('hidden', type === 'news' || type === 'pub');
+
+            const list = getListByType(type);
+            const item = id ? list.find(x => x.id === id) : null;
+
+            document.getElementById('itemModalTitle').textContent = id ? '编辑内容' : '新增内容';
+            document.getElementById('itemTitleInput').value = item ? item.title : '';
+            document.getElementById('itemDateInput').value = item ? (item.date || '') : '';
+            document.getElementById('itemDescInput').value = item ? (item.desc || '') : '';
+            document.getElementById('itemImgInput').value = item ? (item.img || '') : '';
+            updatePreview('itemImgInput', 'itemImgPreview');
+
+            if (isTeam) {
+                document.getElementById('teamStatusInput').value = item ? (item.status || 'current') : 'current';
+                document.getElementById('teamDegreeInput').value = item ? (item.degree || '') : '';
+                document.getElementById('teamEmailInput').value = item ? (item.email || '') : '';
+                document.getElementById('teamPaperInput').value = item ? (item.paper || '') : '';
+                document.getElementById('teamPinnedInput').checked = item ? Boolean(item.pinned) : false;
+            }
+
+            document.getElementById('itemModal').classList.remove('hidden');
+        }
+
+        function closeItemModal() {
+            document.getElementById('itemModal').classList.add('hidden');
+        }
+
+        function saveItem() {
+            const type = document.getElementById('editItemType').value;
+            const id = document.getElementById('editItemId').value;
+            const title = document.getElementById('itemTitleInput').value.trim();
+            if (!title) return showToast('请填写标题或姓名');
+
+            const data = {
+                id: id || (type + '_' + Date.now()),
+                title,
+                date: document.getElementById('itemDateInput').value.trim(),
+                desc: document.getElementById('itemDescInput').value.trim(),
+                img: document.getElementById('itemImgInput').value.trim()
+            };
+
+            if (type === 'team') {
+                data.status = document.getElementById('teamStatusInput').value;
+                data.degree = document.getElementById('teamDegreeInput').value.trim();
+                data.email = document.getElementById('teamEmailInput').value.trim();
+                data.paper = document.getElementById('teamPaperInput').value.trim();
+                data.pinned = document.getElementById('teamPinnedInput').checked;
+            }
+
+            const list = getListByType(type);
+            if (id) {
+                const idx = list.findIndex(x => x.id === id);
+                if (idx > -1) list[idx] = { ...list[idx], ...data };
+            } else {
+                list.unshift(data);
+            }
+
+            closeItemModal();
+            renderAll();
+            showToast('保存成功');
+        }
+
+        function deleteItem(type, id) {
+            if (type === 'slide') slideItems = slideItems.filter(x => x.id !== id);
+            if (type === 'media') mediaItems = mediaItems.filter(x => x.id !== id);
+            if (type === 'news') newsItems = newsItems.filter(x => x.id !== id);
+            if (type === 'research') researchItems = researchItems.filter(x => x.id !== id);
+            if (type === 'equipment') equipmentItems = equipmentItems.filter(x => x.id !== id);
+            if (type === 'activity') activityItems = activityItems.filter(x => x.id !== id);
+            if (type === 'team') teamItems = teamItems.filter(x => x.id !== id);
+            if (type === 'pub') pubItems = pubItems.filter(x => x.id !== id);
+            renderAll();
+            showToast('已删除');
+        }
+
+        // 初始化渲染与轮播
+        renderAll();
+        setInterval(nextSlide, 5500);
+    </script>
+</body>
+</html>
