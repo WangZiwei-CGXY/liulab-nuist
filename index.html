@@ -1152,5 +1152,130 @@
         renderAll();
         setInterval(nextSlide, 5500);
     </script>
+
+    <!-- ================= Firebase 云端数据库实时同步 ================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 你的专属 Firebase 配置
+        const firebaseConfig = {
+            apiKey: "AIzaSyC3T-BxN875P3P5yyaVY4MEJdjIUYE4ZuM",
+            authDomain: "nuist-liu-lab.firebaseapp.com",
+            projectId: "nuist-liu-lab",
+            storageBucket: "nuist-liu-lab.firebasestorage.app",
+            messagingSenderId: "462116347432",
+            appId: "1:462116347432:web:ed1da873f4a4e73783df1d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const siteDocRef = doc(db, "lab_data", "main_site");
+
+        // 将当前页面所有数据打包保存到云端
+        async function saveAllToCloud() {
+            try {
+                const payload = {
+                    adminCredentials,
+                    profile: {
+                        name: document.getElementById('profileName').textContent.trim(),
+                        title: document.getElementById('profileTitle').textContent.trim(),
+                        honor: document.getElementById('profileHonor').textContent.trim(),
+                        bio1: document.getElementById('profileBio1').textContent.trim(),
+                        bio2: document.getElementById('profileBio2').textContent.trim(),
+                        img: document.getElementById('profilePhoto').src
+                    },
+                    slideItems,
+                    mediaItems,
+                    newsItems,
+                    researchItems,
+                    equipmentItems,
+                    activityItems,
+                    teamItems,
+                    pubItems,
+                    updatedAt: new Date().toISOString()
+                };
+                await setDoc(siteDocRef, payload);
+                showToast('已同步保存到云端，所有人打开可见最新内容');
+            } catch (err) {
+                console.error("云端保存失败:", err);
+                showToast('云端保存失败，请检查网络或数据库规则');
+            }
+        }
+
+        // 页面打开时从云端拉取最新数据
+        async function loadAllFromCloud() {
+            try {
+                const snap = await getDoc(siteDocRef);
+                if (!snap.exists()) return;
+                const d = snap.data();
+
+                if (d.adminCredentials) adminCredentials = d.adminCredentials;
+                if (d.profile) {
+                    if (d.profile.name) {
+                        document.getElementById('profileName').textContent = d.profile.name;
+                        document.getElementById('piPageName').textContent = d.profile.name;
+                    }
+                    if (d.profile.title) {
+                        document.getElementById('profileTitle').textContent = d.profile.title;
+                        document.getElementById('piPageTitle').textContent = d.profile.title;
+                    }
+                    if (d.profile.honor) document.getElementById('profileHonor').textContent = d.profile.honor;
+                    if (d.profile.bio1) {
+                        document.getElementById('profileBio1').textContent = d.profile.bio1;
+                        document.getElementById('piPageBio').textContent = d.profile.bio1;
+                    }
+                    if (d.profile.bio2) document.getElementById('profileBio2').textContent = d.profile.bio2;
+                    if (d.profile.img) {
+                        document.getElementById('profilePhoto').src = d.profile.img;
+                        document.getElementById('piPagePhoto').src = d.profile.img;
+                    }
+                }
+                if (Array.isArray(d.slideItems)) slideItems = d.slideItems;
+                if (Array.isArray(d.mediaItems)) mediaItems = d.mediaItems;
+                if (Array.isArray(d.newsItems)) newsItems = d.newsItems;
+                if (Array.isArray(d.researchItems)) researchItems = d.researchItems;
+                if (Array.isArray(d.equipmentItems)) equipmentItems = d.equipmentItems;
+                if (Array.isArray(d.activityItems)) activityItems = d.activityItems;
+                if (Array.isArray(d.teamItems)) teamItems = d.teamItems;
+                if (Array.isArray(d.pubItems)) pubItems = d.pubItems;
+
+                renderAll();
+            } catch (err) {
+                console.error("读取云端数据失败:", err);
+            }
+        }
+
+        // 挂载云端自动同步：在原有的保存/删除操作后自动触发云端保存
+        const _origSaveItem = window.saveItem;
+        window.saveItem = function () {
+            _origSaveItem();
+            saveAllToCloud();
+        };
+
+        const _origDeleteItem = window.deleteItem;
+        window.deleteItem = function (type, id) {
+            _origDeleteItem(type, id);
+            saveAllToCloud();
+        };
+
+        const _origSaveProfile = window.saveProfile;
+        window.saveProfile = function () {
+            _origSaveProfile();
+            saveAllToCloud();
+        };
+
+        const _origSaveAdminCredentials = window.saveAdminCredentials;
+        window.saveAdminCredentials = function () {
+            _origSaveAdminCredentials();
+            saveAllToCloud();
+        };
+
+        // 暴露到全局方便调试
+        window.saveAllToCloud = saveAllToCloud;
+
+        // 初始化拉取云端数据
+        loadAllFromCloud();
+    </script>
 </body>
 </html>
